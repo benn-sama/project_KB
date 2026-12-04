@@ -2,6 +2,7 @@
 #define ACCOUNT_HPP
 
 #include <string>
+#include <sys/types.h>
 
 #include "../types/portfolio_data.hpp"
 
@@ -22,7 +23,10 @@ namespace user {
                 _portfolio.cash_balance = cash_balance;
             }
             
-            
+            void deposit_cash(u_int64_t amount);
+            void withdraw_cash(u_int64_t amount);
+            // sell_contract(); // sells a contract and removes it
+            // buy_contract();  // buys a contract and adds it
 
             /*/////////////////////////////////////////////////////////
             Getters
