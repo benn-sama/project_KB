@@ -1,5 +1,8 @@
 #include "catch2/catch_message.hpp"
+#include "catch2/catch_test_macros.hpp"
 
-TEST_CASE("TESTING", "[tests]") {
+#include <iostream>
 
+TEST_CASE("Test", "[example]") {
+    std::cout << "Testing" << std::endl;
 }

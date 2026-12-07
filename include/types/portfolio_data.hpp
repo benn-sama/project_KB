@@ -4,13 +4,13 @@
 #include <vector>
 #include <cstdint>
 
-#include "contract_data.hpp"
+#include "../types/contract_data.hpp"
+
 
 struct Portfolio {
     std::vector<Contract> pos;    // actual pos
 
     double cash_balance;       // = cash_balance + (realized_pnl) : how much cash at time t
-    double total_equity;       // = cash_balance + (unrealized_pnl + realized_pnl) : sum of all moneys
     double used_margin;        // sum of total trade cost
     double available_balance;  // = cash_balance - used_margin : also available cash to trade with
     
@@ -19,5 +19,9 @@ struct Portfolio {
     
     std::uint32_t total_open_pos; // total number of open_pos
 };
+
+inline double total_equity(const Portfolio& p);
+inline double available_balance(const Portfolio& p);
+inline double used_margin(const Portfolio& p);
 
 #endif

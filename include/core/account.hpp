@@ -4,10 +4,10 @@
 #include <string>
 #include <sys/types.h>
 
-#include "../types/portfolio_data.hpp"
+#include "./portfolio.hpp"
 
-#define INVAL_BAL  0
-#define INSUFF_BAL 1
+#define INVAL_BAL  0 // Invalid Balance
+#define INSUFF_BAL 1 // Insufficient Balance
 
 namespace user {
     /*
@@ -20,7 +20,6 @@ namespace user {
 
             Account(std::string name, double cash_balance) {
                 name = "Kitasan Black";
-                _portfolio.cash_balance = cash_balance;
             }
             
             void deposit_cash(u_int64_t amount);

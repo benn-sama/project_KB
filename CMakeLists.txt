@@ -33,16 +33,22 @@ FetchContent_MakeAvailable(Catch2 Abseil)
 find_package(Threads REQUIRED)
 
 # ---- Library ----
-add_library(engine STATIC src/user.cpp)
+add_library(engine STATIC
+    src/core/portfolio.cpp
+)
 target_include_directories(engine PUBLIC include)
 target_link_libraries(engine PUBLIC Threads::Threads)  # add absl::<component> here if used
 
 # ---- Application ----
-add_executable(main src/main.cpp)
+add_executable(main 
+    src/core/main.cpp
+)
 target_link_libraries(main PRIVATE engine)
 
 # ---- Tests ----
-add_executable(tests tests/test.cpp)
+add_executable(tests 
+    tests/test_portfolio.cpp
+)
 target_link_libraries(tests PRIVATE engine Catch2::Catch2WithMain)
 
 enable_testing()
