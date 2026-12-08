@@ -35,18 +35,24 @@ find_package(Threads REQUIRED)
 # ---- Library ----
 add_library(engine STATIC
     src/core/portfolio.cpp
+    src/core/broker.cpp
 )
 target_include_directories(engine PUBLIC include)
-target_link_libraries(engine PUBLIC Threads::Threads)  # add absl::<component> here if used
+target_link_libraries(engine PUBLIC
+    Threads::Threads
+    absl::status
+    absl::statusor
+    absl::strings
+)
 
 # ---- Application ----
-add_executable(main 
+add_executable(main
     src/core/main.cpp
 )
 target_link_libraries(main PRIVATE engine)
 
 # ---- Tests ----
-add_executable(tests 
+add_executable(tests
     tests/test_portfolio.cpp
 )
 target_link_libraries(tests PRIVATE engine Catch2::Catch2WithMain)

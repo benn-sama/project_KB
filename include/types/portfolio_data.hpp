@@ -10,18 +10,14 @@
 struct Portfolio {
     std::vector<Contract> pos;    // actual pos
 
-    double cash_balance;       // = cash_balance + (realized_pnl) : how much cash at time t
-    double used_margin;        // sum of total trade cost
-    double available_balance;  // = cash_balance - used_margin : also available cash to trade with
+    double available_balance = 0.00;  // = cash - used_margin       // update AFTER buying or selling
+    double used_margin       = 0.00;        // sum of total trade cost    // update AFTER buying or selling 
+    double total_equity      = 0.00;// sum of all moneys          // this will have to update EVERYTIME // we can also assume that only this if toggled on or off as well
+    double unrealized_pnl    = 0.00;// held positions profit/loss // this will have to update EVERYTIME
+    double realized_pnl      = 0.00;// sold positions profit/loss // this will have to update AFTER selling
     
-    double unrealized_pnl;     // held positions profit/loss
-    double realized_pnl;       // sold positions profit/loss
-    
-    std::uint32_t total_open_pos; // total number of open_pos
+    std::uint32_t total_open_pos = 0; // total number of open_pos
 };
 
-inline double total_equity(const Portfolio& p);
-inline double available_balance(const Portfolio& p);
-inline double used_margin(const Portfolio& p);
 
 #endif
