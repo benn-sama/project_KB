@@ -16,7 +16,7 @@ struct Contract {
     std::string   name;
     time_t        timestamp;
     double        cost;
-    double        current_price;
+    std::uint32_t current_price;
     std::uint32_t total_shares;
 
     double get_pnl() { return round_two_decimals(cost - current_price); }

@@ -53,7 +53,7 @@ target_link_libraries(main PRIVATE engine)
 
 # ---- Tests ----
 add_executable(tests
-    tests/test_portfolio.cpp
+    tests/test_broker.cpp
 )
 target_link_libraries(tests PRIVATE engine Catch2::Catch2WithMain)
 
