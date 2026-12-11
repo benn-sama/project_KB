@@ -3,7 +3,7 @@
 #include "absl/status/status.h"
 #include "core/broker.hpp"
 
-TEST_CASE("Broker Deposit Cash", "[broker]") {
+TEST_CASE("Broker Deposit Cash", "[broker][deposit]") {
     WARN("**** TESTING Broker::deposit_cash STARTING ****");
 
     Broker b;
@@ -31,7 +31,7 @@ TEST_CASE("Broker Deposit Cash", "[broker]") {
     WARN("**** TESTING Broker::deposit_cash FINISHED ****");
 }
 
-TEST_CASE("Broker Withdraw Cash", "[broker]") {
+TEST_CASE("Broker Withdraw Cash", "[broker][withdraw]") {
     WARN("**** TESTING Broker::withdraw_cash STARTING ****");
 
     Broker b;

@@ -5,6 +5,8 @@
 #include <string>
 #include <cmath>
 #include <ctime>
+#include <atomic>
+#include <vector>
 
 inline double round_two_decimals(double x) {
     double scaled = x * 100.0;
@@ -12,14 +14,34 @@ inline double round_two_decimals(double x) {
     return std::floor(scaled + eps) / 100.0;
 }
 
-struct Contract {
-    std::string   name;
-    time_t        timestamp;
-    double        cost;
-    std::uint32_t current_price;
-    std::uint32_t total_shares;
+struct ContractGroups;
 
-    double get_pnl() { return round_two_decimals(cost - current_price); }
+// query contracts
+struct Contract {
+    time_t      time_obtained = std::time(nullptr);
+    std::string name     = "NULL";
+    double      curr_price;
+    bool        pos; // NO = 0; YES = 1
+};
+
+// bought contracts
+struct ContractVariants {
+    time_t        time_bought  = std::time(nullptr);
+    bool pos; // NO = 0; YES = 1
+
+    // identifications
+    std::string name = "NULL";
+    static inline std::atomic<int> id = 0;
+
+    // numbers baby
+    double price_bought = 0.00;
+    double total_cost = 0.00;
+
+    std::uint32_t total_shares = 0;
+
+    double unrealized_pnl() { return round_two_decimals(total_cost - price_bought); }
+    ContractVariants() { ++id; }
+    ~ContractVariants() { --id;}
 };
 
 #endif

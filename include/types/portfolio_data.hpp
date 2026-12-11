@@ -10,7 +10,7 @@
 #define DIRTY 1
 
 struct Portfolio {
-    std::vector<Contract> pos;    // actual pos
+    std::vector<ContractVariants> contracts;
 
     double available_balance  = 0.00;  // = cash - used_margin       // update AFTER buying or selling
     std::uint32_t used_margin = 0.00;        // sum of total trade cost    // update AFTER buying or selling 
