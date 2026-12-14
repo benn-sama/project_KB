@@ -1,6 +1,7 @@
 #ifndef ACCOUNT_HPP
 #define ACCOUNT_HPP
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -13,9 +14,9 @@ namespace model {
     */
     class Account {
         public:
-            Portfolio p;
-            std::string name;
-            int         id;
+            Portfolio     p;
+            std::string   name;
+            std::uint32_t id;
     };
 };
 

@@ -3,30 +3,23 @@
 
 #include <cstdint>
 #include <string>
-#include <cmath>
 #include <ctime>
 #include <atomic>
-#include <vector>
-
-inline double round_two_decimals(double x) {
-    double scaled = x * 100.0;
-    double eps    = 1e-9 + std::fabs(scaled) * 1e-15;   // tolerance grows with the value
-    return std::floor(scaled + eps) / 100.0;
-}
 
 struct ContractGroups;
 
 // query contracts
 struct Contract {
-    time_t      time_obtained = std::time(nullptr);
-    std::string name     = "NULL";
-    double      curr_price;
+    time_t        time_obtained = std::time(nullptr);
+    std::string   name          = "NULL";
+    std::uint32_t fee           = 0;
+    std::uint64_t curr_price    = 0;
     bool        pos; // NO = 0; YES = 1
 };
 
 // bought contracts
 struct ContractVariants {
-    time_t        time_bought  = std::time(nullptr);
+    time_t time_bought  = std::time(nullptr);
     bool pos; // NO = 0; YES = 1
 
     // identifications
@@ -34,12 +27,14 @@ struct ContractVariants {
     static inline std::atomic<int> id = 0;
 
     // numbers baby
-    double price_bought = 0.00;
-    double total_cost = 0.00;
+    std::uint64_t price_bought = 0;
+    std::uint32_t fee          = 0;
+    std::uint64_t total_cost   = 0;
+    std::int64_t  curr_price   = 0; // per contract if multiple contracts
 
     std::uint32_t total_shares = 0;
 
-    double unrealized_pnl() { return round_two_decimals(total_cost - price_bought); }
+    std::int64_t unrealized_pnl() { return total_cost - (curr_price * total_shares); } // prolly can make this faster with dirty bits and what not
     ContractVariants() { ++id; }
     ~ContractVariants() { --id;}
 };

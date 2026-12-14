@@ -3,12 +3,23 @@
 #include "absl/strings/str_cat.h"
 #include "types/contract_data.hpp"
 #include "types/portfolio_data.hpp"
+#include <atomic>
 #include <concepts>
+#include <cstddef>
 #include <cstdint>
+#include <vector>
 
 
 Broker::Broker() {
-    account.push_back({});
+}
+
+absl::Status Broker::add_account(std::string const name) {
+    model::Account acc = {.name = name, .id = next_id};
+    ++next_id;
+
+    // some type of error check can be here or something
+    account.push_back(acc);
+    return absl::OkStatus();
 }
 
 absl::Status Broker::deposit_cash(std::uint32_t const id, std::int32_t const cash) {
@@ -23,8 +34,8 @@ absl::Status Broker::deposit_cash(std::uint32_t const id, std::int32_t const cas
     return absl::OkStatus();
 }
 
-absl::Status Broker::withdraw_cash(std::uint32_t const id, double const cash) {
-    if (cash > 10'000.00) {
+absl::Status Broker::withdraw_cash(std::uint32_t const id, std::int32_t const cash) {
+    if (cash > 10'000) {
         return absl::InvalidArgumentError(
             absl::StrCat("WITHDRAWAL IS GREATER THAN 10,000:", cash)
         );
@@ -46,17 +57,23 @@ absl::Status Broker::buy_contract(std::uint32_t const id, Contract const contrac
     Portfolio& p_acc = account[id].p;
     std::vector<ContractVariants>& owned_contracts = p_acc.contracts;
 
-    
-    if (round_two_decimals(p_acc.available_balance - contract.curr_price) < 0.00) {
+    // checks for sufficient funds
+    if (std::int64_t(p_acc.available_balance - contract.curr_price) < 0) {
         return absl::InvalidArgumentError(
             absl::StrCat("ERROR: INSUFFICIENT BALANCE\nCURRENT BALANCE: ", p_acc.available_balance)
         );
     }
 
-    owned_contracts.push_back(construct_contract(contract, total_shares));
-    // needs to update available_balance
-    // needs to update unrealized_pnl
-    // needs to update used_margin
+    ContractVariants c = construct_contract(contract, total_shares);
+
+    // update stats baby
+    p_acc.available_balance -= c.total_cost;
+    p_acc.dirty_umargin      = DIRTY; // because of fee
+    p_acc.dirty_upnl         = DIRTY;
+
+    owned_contracts.push_back(c);
+
+    return absl::OkStatus();
 }
 
 // test pls
@@ -66,35 +83,33 @@ absl::Status Broker::sell_contract(std::uint32_t const id, Contract const contra
     // needs to update realized_pnl
     // needs to update available_balance
     // needs to update used_margin
+    return absl::UnimplementedError("sell_contract not implemented");
 }
 
 // test pls
-double const Broker::available_balance(std::uint32_t id) {
+std::uint64_t const Broker::available_balance(std::uint32_t id) {
     Portfolio& p_acc = account[id].p;
-
-    double const balance = p_acc.available_balance;
-    return balance;
+    return p_acc.available_balance;
 }
 
 // test pls
 std::uint32_t const Broker::used_margin(std::uint32_t id) {
     Portfolio& p_acc = account[id].p;
-    return p_acc.used_margin;
+    return p_acc.dirty_umargin ? p_acc.update_used_margin() : p_acc.used_margin;
 }
 
 // test pls
-double const Broker::total_equity(std::uint32_t id) {
+std::uint64_t const Broker::total_equity(std::uint32_t id) {
     Portfolio& p_acc = account[id].p;
-    double x = p_acc.available_balance + p_acc.unrealized_pnl;
-    return x;
+    return p_acc.available_balance + p_acc.unrealized_pnl;
 }
 
 // test pls
-double const Broker::unrealized_pnl(std::uint32_t id) {
+std::int64_t const Broker::unrealized_pnl(std::uint32_t id) {
     Portfolio& p_acc = account[id].p;
     std::vector<ContractVariants>& contracts = p_acc.contracts;
 
-    double upnl = 0.00;
+    std::uint64_t upnl = 0;
     for (auto& c: contracts) {
         upnl += c.unrealized_pnl();
     }
@@ -109,7 +124,15 @@ ContractVariants const Broker::construct_contract(const Contract contract, std::
     cv.pos          = contract.pos; 
     cv.price_bought = contract.curr_price;
     cv.total_shares = total_shares;
-    cv.total_cost = cv.price_bought * total_shares;
+    cv.fee          = contract.fee;
+    cv.total_cost   = cv.price_bought * total_shares + cv.fee;
+    cv.curr_price   = contract.curr_price;
 
     return cv;
+}
+
+// need to test
+std::vector<ContractVariants> const Broker::get_bought_contracts(std::uint32_t const id) {
+    const Portfolio& p_acc = account[id].p;
+    return p_acc.contracts;
 }
