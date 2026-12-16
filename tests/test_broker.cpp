@@ -654,7 +654,7 @@ TEST_CASE("Unrealized PnL: equals sum of each ContractVariants::unrealized_pnl",
     auto v = b.get_bought_contracts(0);
     std::int64_t expected = 0;
     for (auto& cv : v) {
-        expected += cv.unrealized_pnl();
+        expected += cv.get_unrealized_pnl();
     }
 
     std::int64_t const upnl = b.unrealized_pnl(0);

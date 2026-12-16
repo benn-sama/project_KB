@@ -18,7 +18,7 @@ class Broker {
         absl::Status deposit_cash(std::uint32_t const id, std::int32_t const cash);
         absl::Status withdraw_cash(std::uint32_t const id, std::int32_t const cash);
         absl::Status buy_contract(std::uint32_t const id, Contract const contract, std::uint32_t total_shares);
-        absl::Status sell_contract(std::uint32_t const id, Contract const contract, std::uint32_t total_shares);
+        absl::Status sell_contract(std::uint32_t const id, std::uint32_t const c_id, std::uint32_t total_shares);
         
         // get other info
         std::uint64_t const  available_balance(std::uint32_t id);

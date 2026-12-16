@@ -6,6 +6,9 @@
 #include <ctime>
 #include <atomic>
 
+#define FRESH 0
+#define DIRTY 1
+
 struct ContractGroups;
 
 // query contracts
@@ -31,10 +34,13 @@ struct ContractVariants {
     std::uint32_t fee          = 0;
     std::uint64_t total_cost   = 0;
     std::int64_t  curr_price   = 0; // per contract if multiple contracts
+    std::int64_t  unrealized_pnl = 0;
 
     std::uint32_t total_shares = 0;
 
-    std::int64_t unrealized_pnl() { return total_cost - (curr_price * total_shares); } // prolly can make this faster with dirty bits and what not
+    bool dirty_price = FRESH; // this will change when price needs to be updateds
+
+    std::int64_t get_unrealized_pnl() { return total_cost - (curr_price * total_shares); } // prolly can make this faster with dirty bits and what not
     ContractVariants() { ++id; }
     ~ContractVariants() { --id;}
 };

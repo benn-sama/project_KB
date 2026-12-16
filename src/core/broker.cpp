@@ -68,8 +68,6 @@ absl::Status Broker::buy_contract(std::uint32_t const id, Contract const contrac
 
     // update stats baby
     p_acc.available_balance -= c.total_cost;
-    p_acc.dirty_umargin      = DIRTY; // because of fee
-    p_acc.dirty_upnl         = DIRTY;
 
     owned_contracts.push_back(c);
 
@@ -77,12 +75,11 @@ absl::Status Broker::buy_contract(std::uint32_t const id, Contract const contrac
 }
 
 // test pls
-absl::Status Broker::sell_contract(std::uint32_t const id, Contract const contract, std::uint32_t total_shares) {
+absl::Status Broker::sell_contract(std::uint32_t const id, std::uint32_t const c_id, std::uint32_t total_shares) {
     // needs to check it if deadass exists
     // bro think he a scammer
     // needs to update realized_pnl
     // needs to update available_balance
-    // needs to update used_margin
     return absl::UnimplementedError("sell_contract not implemented");
 }
 
@@ -95,26 +92,26 @@ std::uint64_t const Broker::available_balance(std::uint32_t id) {
 // test pls
 std::uint32_t const Broker::used_margin(std::uint32_t id) {
     Portfolio& p_acc = account[id].p;
-    return p_acc.dirty_umargin ? p_acc.update_used_margin() : p_acc.used_margin;
+    return p_acc.used_margin();
 }
 
 // test pls
 std::uint64_t const Broker::total_equity(std::uint32_t id) {
     Portfolio& p_acc = account[id].p;
-    return p_acc.available_balance + p_acc.unrealized_pnl;
+    
+    return p_acc.available_balance + p_acc.u_pnl();
 }
 
 // test pls
 std::int64_t const Broker::unrealized_pnl(std::uint32_t id) {
     Portfolio& p_acc = account[id].p;
-    std::vector<ContractVariants>& contracts = p_acc.contracts;
 
-    std::uint64_t upnl = 0;
-    for (auto& c: contracts) {
-        upnl += c.unrealized_pnl();
-    }
+    return p_acc.u_pnl();
+}
 
-    return upnl;
+std::int64_t const Broker::realized_pnl(std::uint32_t id) {
+    Portfolio& p_acc = account[id].p;
+    return p_acc.realized_pnl;
 }
 
 // test pls
