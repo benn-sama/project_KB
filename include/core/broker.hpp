@@ -14,11 +14,11 @@
 class Broker {
     public:
         Broker();
-        absl::Status add_account(std::string const name);
+        absl::Status add_account(std::string const name, std::uint32_t const id);
         absl::Status deposit_cash(std::uint32_t const id, std::int32_t const cash);
         absl::Status withdraw_cash(std::uint32_t const id, std::int32_t const cash);
-        absl::Status buy_contract(std::uint32_t const id, Contract const contract, std::uint32_t total_shares);
-        absl::Status sell_contract(std::uint32_t const id, std::uint32_t const c_id, std::uint32_t total_shares);
+        absl::Status buy_contract(std::uint32_t const id, Contract const contract, std::uint32_t const total_shares);
+        absl::Status sell_contract(std::uint32_t const id, std::string const c_name, std::uint64_t const cid, std::uint32_t const total_shares);
         
         // get other info
         std::uint64_t const  available_balance(std::uint32_t id);
@@ -35,7 +35,7 @@ class Broker {
     private:
         std::uint32_t next_id = 0;
         std::vector<model::Account> account;
-        ContractVariants const construct_contract(Contract const contract, std::uint32_t total_shares);
+        ContractVariants const construct_contract(Contract const contract, std::uint32_t total_shares, std::uint64_t const cid);
 };
 
 #endif

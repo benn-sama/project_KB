@@ -38,13 +38,13 @@ Contract make_contract(std::string const& name, std::uint64_t price, std::uint32
 // adds account 0 and account 1, funds account 0
 void setup_broker(Broker& b, std::uint32_t funding_cents) {
     {
-        absl::Status s = b.add_account("account_0");   // id 0
+        absl::Status s = b.add_account("account_0", 0);   // id 0
         CAPTURE(s.ToString());
         INFO("ERROR: Adding account 0 should succeed\n ERROR: Broker::add_account");
         REQUIRE(s.ok());
     }
     {
-        absl::Status s = b.add_account("account_1");   // id 1
+        absl::Status s = b.add_account("account_1", 1);   // id 1
         CAPTURE(s.ToString());
         INFO("ERROR: Adding account 1 should succeed\n ERROR: Broker::add_account");
         REQUIRE(s.ok());
@@ -106,7 +106,7 @@ TEST_CASE("Broker Deposit Cash", "[broker][deposit]") {
 
     Broker b;
     {
-        absl::Status s = b.add_account("account_0");   // id 0
+        absl::Status s = b.add_account("account_0", 0);   // id 0
         CAPTURE(s.ToString());
         INFO("ERROR: Adding account 0 should succeed\n ERROR: Broker::add_account");
         REQUIRE(s.ok());
@@ -144,7 +144,7 @@ TEST_CASE("Broker Withdraw Cash", "[broker][withdraw]") {
 
     Broker b;
     {
-        absl::Status s = b.add_account("account_0");   // id 0
+        absl::Status s = b.add_account("account_0", 0);   // id 0
         CAPTURE(s.ToString());
         INFO("ERROR: Adding account 0 should succeed\n ERROR: Broker::add_account");
         REQUIRE(s.ok());
@@ -232,7 +232,7 @@ TEST_CASE("Buy Contract: multiple purchases accumulate", "[broker][buy_contract]
 TEST_CASE("Buy Contract: insufficient balance fails and leaves state untouched", "[broker][buy_contract]") {
     Broker empty;
     {
-        absl::Status s = empty.add_account("empty_account");   // id 0
+        absl::Status s = empty.add_account("empty_account", 0);   // id 0
         CAPTURE(s.ToString());
         INFO("ERROR: Adding empty account should succeed\n ERROR: Broker::add_account");
         REQUIRE(s.ok());

@@ -13,12 +13,9 @@
 Broker::Broker() {
 }
 
-absl::Status Broker::add_account(std::string const name) {
-    model::Account acc = {.name = name, .id = next_id};
-    ++next_id;
-
+absl::Status Broker::add_account(std::string const name, std::uint32_t id) {
     // some type of error check can be here or something
-    account.push_back(acc);
+    account.push_back(model::Account(name, id));
     return absl::OkStatus();
 }
 
@@ -53,7 +50,7 @@ absl::Status Broker::withdraw_cash(std::uint32_t const id, std::int32_t const ca
 }
 
 // test pls
-absl::Status Broker::buy_contract(std::uint32_t const id, Contract const contract, std::uint32_t total_shares) {
+absl::Status Broker::buy_contract(std::uint32_t const id, Contract const contract, std::uint32_t const total_shares) {
     Portfolio& p_acc = account[id].p;
     std::vector<ContractVariants>& owned_contracts = p_acc.contracts;
 
@@ -64,8 +61,11 @@ absl::Status Broker::buy_contract(std::uint32_t const id, Contract const contrac
         );
     }
 
-    ContractVariants c = construct_contract(contract, total_shares);
-
+    
+    std::uint64_t cid = account[id].assign_cid();
+    
+    ContractVariants c = construct_contract(contract, total_shares, cid); 
+    account[id].id_mapper[contract.name].push_back(cid); // update name -> cids
     // update stats baby
     p_acc.available_balance -= c.total_cost;
 
@@ -75,9 +75,23 @@ absl::Status Broker::buy_contract(std::uint32_t const id, Contract const contrac
 }
 
 // test pls
-absl::Status Broker::sell_contract(std::uint32_t const id, std::uint32_t const c_id, std::uint32_t total_shares) {
+absl::Status Broker::sell_contract(std::uint32_t const id, std::string const c_name, std::uint64_t const cid, std::uint32_t const total_shares) {
+    auto it = account[id].id_mapper.find(c_name);
+    if (it == account[id].id_mapper.end()) {
+        // return error here
+    }
+
+    std::vector<std::uint64_t> value = it->second;
+    for (int i = value[0]; i < value.size(); ++i) {
+        if (cid == value[i]) {
+            break;
+        }
+    }
+
+    
     // needs to check it if deadass exists
     // bro think he a scammer
+
     // needs to update realized_pnl
     // needs to update available_balance
     return absl::UnimplementedError("sell_contract not implemented");
@@ -115,7 +129,7 @@ std::int64_t const Broker::realized_pnl(std::uint32_t id) {
 }
 
 // test pls
-ContractVariants const Broker::construct_contract(const Contract contract, std::uint32_t total_shares) {
+ContractVariants const Broker::construct_contract(const Contract contract, std::uint32_t total_shares, std::uint64_t const cid) {
     ContractVariants cv = ContractVariants();
     cv.name         = contract.name;
     cv.pos          = contract.pos; 

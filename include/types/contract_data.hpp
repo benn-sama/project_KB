@@ -17,7 +17,7 @@ struct Contract {
     std::string   name          = "NULL";
     std::uint32_t fee           = 0;
     std::uint64_t curr_price    = 0;
-    bool        pos; // NO = 0; YES = 1
+    bool          pos; // NO = 0; YES = 1
 };
 
 // bought contracts
@@ -27,7 +27,7 @@ struct ContractVariants {
 
     // identifications
     std::string name = "NULL";
-    static inline std::atomic<int> id = 0;
+    std::uint64_t id;
 
     // numbers baby
     std::uint64_t price_bought = 0;

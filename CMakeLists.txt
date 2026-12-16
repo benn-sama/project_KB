@@ -36,6 +36,7 @@ find_package(Threads REQUIRED)
 add_library(engine STATIC
     src/core/portfolio.cpp
     src/core/broker.cpp
+    src/core/account.cpp
 )
 target_include_directories(engine PUBLIC include)
 target_link_libraries(engine PUBLIC
