@@ -14,11 +14,13 @@
 class Broker {
     public:
         Broker();
+        absl::Status init_contract_buffer(std::vector<ContractVariants>& c_acc);
         absl::Status add_account(std::string const name, std::uint32_t const id);
         absl::Status deposit_cash(std::uint32_t const id, std::int32_t const cash);
         absl::Status withdraw_cash(std::uint32_t const id, std::int32_t const cash);
-        absl::Status buy_contract(std::uint32_t const id, Contract const contract, std::uint32_t const total_shares);
-        absl::Status sell_contract(std::uint32_t const id, std::string const c_name, std::uint64_t const cid, std::uint32_t const total_shares);
+        absl::Status buy_contract(std::uint32_t const id, Contract const contract,std::uint32_t const fee, std::uint32_t const buying_shares);
+        absl::Status sell_contract(std::uint32_t const id, std::uint64_t const cid, std::uint32_t const fee, std::uint32_t selling_shares, bool const sell_all = false);
+        absl::Status sell_all_same_contracts(std::uint32_t const id, std::string const c_name, std::uint32_t const fee);
         
         // get other info
         std::uint64_t const  available_balance(std::uint32_t id);
@@ -36,6 +38,7 @@ class Broker {
         std::uint32_t next_id = 0;
         std::vector<model::Account> account;
         ContractVariants const construct_contract(Contract const contract, std::uint32_t total_shares, std::uint64_t const cid);
+        std::vector<Contract> watchlist;
 };
 
 #endif

@@ -17,7 +17,7 @@ struct Portfolio {
     std::uint64_t used_margin() { 
         std::uint64_t total_cost = 0;
         for (auto& c : contracts) {
-            total_cost += c.total_cost;
+            if (c.active) total_cost += c.sell_cost(c.total_shares);
         }
         return total_cost;
     }        // sum of total trade cost    // update AFTER buying or selling 
