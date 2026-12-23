@@ -97,6 +97,8 @@ Signature sign_api_key(
     return sign(private_key.get(), message);
 }
 
+
+
 std::string sign(
     EVP_PKEY* private_key,
     const std::string& message
@@ -155,4 +157,26 @@ std::string sign(
 
     // Base64 encode the binary signature.
     return base64_encode(signature);
+}
+
+std::string base64_encode(const std::vector<unsigned char>& data) {
+    if (data.empty()) {
+        return {};
+    }
+
+    std::string encoded(4 * ((data.size() + 2) / 3), '\0');
+
+    int encoded_size = EVP_EncodeBlock(
+        reinterpret_cast<unsigned char*>(encoded.data()),
+        data.data(),
+        static_cast<int>(data.size())
+    );
+
+    if (encoded_size < 0) {
+        throw std::runtime_error("Base64 encoding failed");
+    }
+
+    encoded.resize(encoded_size);
+
+    return encoded;
 }

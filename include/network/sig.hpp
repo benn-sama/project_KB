@@ -18,4 +18,5 @@ Signature   sign_api_key(const std::string& api_key, const std::string& secret_k
 PKey        load_private_key(const std::string& pem); // loads api key
 std::string sign(EVP_PKEY* private_key,const std::string& message);
 Signature   sign(EVP_PKEY* private_key, const std::vector<unsigned char>& message);
+std::string base64_encode(const std::vector<unsigned char>& data);
 #endif
