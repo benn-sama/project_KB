@@ -31,16 +31,21 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(Catch2 Abseil)
 
 find_package(Threads REQUIRED)
+find_package(OpenSSL 3.0 REQUIRED)
 
 # ---- Library ----
 add_library(engine STATIC
     src/core/portfolio.cpp
     src/core/broker.cpp
     src/core/account.cpp
+    src/network/connect.cpp
+    src/network/sig.cpp
 )
 target_include_directories(engine PUBLIC include)
 target_link_libraries(engine PUBLIC
     Threads::Threads
+    OpenSSL::SSL
+    OpenSSL::Crypto
     absl::status
     absl::statusor
     absl::strings
