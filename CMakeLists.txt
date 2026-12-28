@@ -40,6 +40,7 @@ add_library(engine STATIC
     src/core/account.cpp
     src/network/connect.cpp
     src/network/sig.cpp
+    src/core/boundedbuffer.cpp
 )
 target_include_directories(engine PUBLIC include)
 target_link_libraries(engine PUBLIC
