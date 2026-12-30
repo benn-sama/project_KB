@@ -28,7 +28,6 @@ class API {
         void        get_request();
         void        put_request();
     private:
-        std::string const         _ID = std::getenv("API_ID");
         // websocket of something
 
 };
