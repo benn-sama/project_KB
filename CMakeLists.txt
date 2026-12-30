@@ -41,6 +41,9 @@ add_library(engine STATIC
     src/network/connect.cpp
     src/network/sig.cpp
     src/core/boundedbuffer.cpp
+    src/network/websocket.cpp
+    src/network/game_data.cpp
+    src/network/network.cpp
 )
 target_include_directories(engine PUBLIC include)
 target_link_libraries(engine PUBLIC
