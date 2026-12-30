@@ -21,6 +21,7 @@ FetchContent_Declare(
     GIT_TAG        v3.11.0
     GIT_SHALLOW    TRUE
 )
+
 set(ABSL_PROPAGATE_CXX_STD ON)
 FetchContent_Declare(
     Abseil
@@ -28,7 +29,16 @@ FetchContent_Declare(
     GIT_TAG        20260817.0
     GIT_SHALLOW    TRUE
 )
-FetchContent_MakeAvailable(Catch2 Abseil)
+
+set(BUILD_TESTING OFF)
+set(CURL_USE_LIBPSL OFF)
+FetchContent_Declare(
+    curl
+    GIT_REPOSITORY https://github.com/curl/curl.git
+    GIT_TAG        curl-8_24_0
+    GIT_SHALLOW    TRUE
+)
+FetchContent_MakeAvailable(Catch2 Abseil curl)
 
 find_package(Threads REQUIRED)
 find_package(OpenSSL 3.0 REQUIRED)
@@ -38,7 +48,7 @@ add_library(engine STATIC
     src/core/portfolio.cpp
     src/core/broker.cpp
     src/core/account.cpp
-    src/network/connect.cpp
+    src/network/api.cpp
     src/network/sig.cpp
     src/core/boundedbuffer.cpp
     src/network/websocket.cpp
@@ -53,6 +63,7 @@ target_link_libraries(engine PUBLIC
     absl::status
     absl::statusor
     absl::strings
+    CURL::libcurl
 )
 
 # ---- Application ----
